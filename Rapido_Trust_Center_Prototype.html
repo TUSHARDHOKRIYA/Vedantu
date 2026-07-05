@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rapido Trust Center — Clickable Prototype</title>
+<style>
+  :root{
+    --yellow:#FFC629;
+    --yellow-deep:#E8A800;
+    --charcoal:#1C1C1E;
+    --charcoal-soft:#2E2E31;
+    --teal:#0E6E6A;
+    --teal-deep:#0A4F4C;
+    --teal-tint:#E7F3F2;
+    --offwhite:#FAFAF9;
+    --white:#FFFFFF;
+    --muted:#74747A;
+    --border:#E7E5E1;
+    --red:#C23B32;
+    --shadow: 0 18px 40px rgba(0,0,0,0.16);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: radial-gradient(circle at 20% 10%, #23342f 0%, #14181a 55%, #0c0e0f 100%);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding: 32px 16px 60px;
+    color: var(--charcoal);
+  }
+  .page-head{
+    text-align:center;
+    color:#EDEDEA;
+    max-width:640px;
+    margin-bottom: 22px;
+  }
+  .page-head .eyebrow{
+    color: var(--yellow);
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  .page-head h1{
+    font-size:26px;
+    margin:0 0 8px;
+    font-weight:800;
+  }
+  .page-head p{
+    font-size:14px;
+    color:#B9BDBC;
+    margin:0;
+    line-height:1.5;
+  }
+
+  .stage-wrap{
+    display:flex;
+    gap: 28px;
+    align-items:flex-start;
+    flex-wrap: wrap;
+    justify-content:center;
+  }
+
+  /* Phone frame */
+  .phone{
+    width: 375px;
+    height: 780px;
+    background: #000;
+    border-radius: 46px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+    position:relative;
+    flex-shrink:0;
+  }
+  .phone-screen{
+    width:100%;
+    height:100%;
+    background: var(--offwhite);
+    border-radius: 32px;
+    overflow:hidden;
+    position:relative;
+  }
+  .notch{
+    position:absolute;
+    top:14px; left:50%; transform:translateX(-50%);
+    width:120px; height:22px;
+    background:#000;
+    border-radius:14px;
+    z-index:50;
+  }
+  .screen{
+    display:none;
+    position:absolute; inset:0;
+    flex-direction:column;
+    animation: fadeIn .25s ease;
+  }
+  .screen.active{ display:flex; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .status-space{ height:46px; flex-shrink:0; }
+
+  /* Guide panel */
+  .guide{
+    width: 300px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 18px;
+    padding: 20px;
+    color: #E7E7E4;
+    position: sticky;
+    top: 32px;
+  }
+  .guide h3{
+    font-size:13px; text-transform:uppercase; letter-spacing:1.5px;
+    color: var(--yellow); margin: 0 0 12px;
+  }
+  .guide ol{ margin:0; padding-left:18px; }
+  .guide li{ font-size:13px; line-height:1.7; margin-bottom:6px; color:#CFCFCB; }
+  .guide li.done{ color: #6FDCC4; text-decoration: line-through; opacity:.65; }
+  .guide li.current{ color:#fff; font-weight:700; }
+  .restart-btn{
+    margin-top:16px; width:100%; padding:10px; border-radius:10px; border:1px solid rgba(255,255,255,0.2);
+    background:transparent; color:#EDEDEA; font-size:12.5px; font-weight:600; cursor:pointer;
+  }
+  .restart-btn:hover{ background: rgba(255,255,255,0.08); }
+
+  /* --- shared UI bits --- */
+  .px{ padding-left:22px; padding-right:22px; }
+  .brand-row{ display:flex; align-items:center; gap:8px; }
+  .brand-dot{ width:10px;height:10px;border-radius:3px;background:var(--yellow); }
+  .h1t{ font-size:24px; font-weight:800; color:var(--charcoal); margin:0; }
+  .h2t{ font-size:18px; font-weight:800; color:var(--charcoal); margin:0; }
+  .sub{ font-size:13.5px; color:var(--muted); line-height:1.5; margin:6px 0 0; }
+  .btn{
+    display:flex; align-items:center; justify-content:center;
+    padding:14px; border-radius:14px; font-weight:700; font-size:15px;
+    border:none; cursor:pointer; width:100%;
+  }
+  .btn-primary{ background: var(--charcoal); color: var(--yellow); }
+  .btn-primary:hover{ background:#000; }
+  .btn-outline{ background:transparent; color:var(--charcoal); border:1.5px solid var(--charcoal); }
+  .btn-teal{ background: var(--teal); color:#fff; }
+  .btn-teal:hover{ background: var(--teal-deep); }
+  .btn-danger-outline{ background:transparent; color:var(--red); border:1.5px solid var(--red); }
+  .btn-sm{ padding:9px 14px; font-size:12.5px; border-radius:10px; width:auto; }
+  .field{
+    width:100%; padding:14px 16px; border-radius:12px; border:1.5px solid var(--border);
+    font-size:15px; background:#fff; margin-top:14px;
+  }
+  .card{ background:#fff; border-radius:16px; padding:16px; box-shadow: 0 4px 16px rgba(20,20,20,0.06); }
+  .toggle{
+    width:46px; height:26px; border-radius:14px; position:relative; cursor:pointer; flex-shrink:0;
+    transition: background .2s ease;
+  }
+  .toggle .knob{
+    position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff;
+    transition: left .2s ease; box-shadow:0 1px 3px rgba(0,0,0,0.3);
+  }
+  .toggle.on{ background: var(--teal); }
+  .toggle.on .knob{ left:23px; }
+  .toggle.off{ background:#D8D8D5; }
+  .toggle.locked{ background:#BFE3E0; cursor:default; }
+  .toggle.locked .knob{ left:23px; }
+  .pill{ display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:20px; font-size:11.5px; font-weight:700; }
+  .pill-required{ background: var(--teal-tint); color: var(--teal-deep); }
+  .pill-optional{ background:#F1F1EE; color:var(--muted); }
+
+  /* bottom nav */
+  .bottomnav{
+    margin-top:auto; display:flex; border-top:1px solid var(--border); background:#fff;
+    padding: 10px 6px 16px;
+  }
+  .navitem{ flex:1; text-align:center; font-size:10.5px; color:var(--muted); cursor:pointer; font-weight:600; }
+  .navitem .ico{ font-size:19px; display:block; margin-bottom:2px; }
+  .navitem.active{ color:var(--charcoal); }
+  .navitem.trust{ color: var(--teal); }
+  .navitem.trust.active{ color: var(--teal-deep); }
+
+  /* map placeholder */
+  .map-area{
+    flex:1; background:
+      linear-gradient(0deg, rgba(0,0,0,0.02), rgba(0,0,0,0.02)),
+      repeating-linear-gradient(0deg, #E4EDEA 0 2px, #EFF4F2 2px 42px),
+      repeating-linear-gradient(90deg, #E4EDEA 0 2px, #EFF4F2 2px 42px);
+    position:relative; overflow:hidden;
+  }
+  .pin{
+    position:absolute; width:34px; height:34px; border-radius:50% 50% 50% 0; background:var(--charcoal);
+    transform: rotate(-45deg); left:50%; top:44%; margin-left:-17px; margin-top:-30px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .pin span{ transform: rotate(45deg); color:var(--yellow); font-size:15px; }
+  .pulse-ring{
+    position:absolute; width:70px; height:70px; border-radius:50%; border:3px solid var(--teal);
+    left:50%; top:44%; margin-left:-35px; margin-top:-35px; opacity:0.55;
+    animation: pulse 1.8s infinite ease-out;
+  }
+  @keyframes pulse{
+    0%{ transform:scale(0.5); opacity:0.7; }
+    100%{ transform:scale(1.7); opacity:0; }
+  }
+  .banner{
+    position:absolute; left:14px; right:14px; top:14px; z-index:10;
+    background: var(--charcoal); color:#fff; border-radius:14px; padding:11px 14px;
+    display:flex; align-items:center; gap:10px; font-size:12px; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  }
+  .banner .dot{ width:8px;height:8px;border-radius:50%; background:#4CE0C6; flex-shrink:0; animation: blink 1.4s infinite; }
+  @keyframes blink{ 0%,100%{opacity:1;} 50%{opacity:.3;} }
+  .banner.ended{ background:#3A3A3D; }
+  .banner.ended .dot{ background:#8b8b8b; animation:none; }
+
+  .toast{
+    position:absolute; left:14px; right:14px; bottom:100px; z-index:60;
+    background: var(--teal-deep); color:#fff; padding:13px 16px; border-radius:12px; font-size:12.5px;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.3); display:none; align-items:center; gap:8px;
+  }
+  .toast.show{ display:flex; animation: fadeIn .25s ease; }
+
+  .list-row{ display:flex; align-items:center; justify-content:space-between; padding:14px 0; border-bottom:1px solid var(--border); }
+  .list-row:last-child{ border-bottom:none; }
+  .link-row{ display:flex; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid var(--border); cursor:pointer; }
+  .link-row:last-child{ border-bottom:none; }
+  .avatar-circle{ width:52px;height:52px;border-radius:50%; background:var(--teal); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:20px; }
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <div class="eyebrow">Deliverable 2 &middot; Clickable Prototype</div>
+  <h1>Rapido Trust Center — Happy Path</h1>
+  <p>Tap through the phone below like a real user: onboarding → just-in-time location consent → booking a ride → purpose-tagged location during the ride → self-serve Trust Center for data rights.</p>
+</div>
+
+<div class="stage-wrap">
+
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="phone-screen" id="phoneScreen">
+
+      <!-- SCREEN 0: SPLASH -->
+      <div class="screen active" id="s-splash">
+        <div class="status-space"></div>
+        <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--charcoal);">
+          <div style="width:74px;height:74px;border-radius:20px;background:var(--yellow); display:flex;align-items:center;justify-content:center; font-size:34px; font-weight:900; color:var(--charcoal); margin-bottom:18px;">R</div>
+          <div style="color:#fff; font-size:26px; font-weight:800; letter-spacing:0.5px;">rapido</div>
+          <div style="color:#9C9C97; font-size:12.5px; margin-top:6px;">Move at the speed of the city</div>
+        </div>
+        <div class="px" style="padding-top:18px; padding-bottom:26px; background:var(--charcoal);">
+          <button class="btn btn-primary" onclick="go('s-phone')">Get started</button>
+        </div>
+      </div>
+
+      <!-- SCREEN 1: PHONE NUMBER -->
+      <div class="screen" id="s-phone">
+        <div class="status-space"></div>
+        <div class="px" style="padding-top:30px;">
+          <div class="h1t">Enter your mobile number</div>
+          <p class="sub">We'll send a one-time code to verify it's you.</p>
+          <input class="field" placeholder="+91  98XXX XXXXX" value="+91 98450 12345" readonly>
+          <div style="margin-top:22px;">
+            <button class="btn btn-primary" onclick="go('s-otp')">Continue</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 2: OTP -->
+      <div class="screen" id="s-otp">
+        <div class="status-space"></div>
+        <div class="px" style="padding-top:30px;">
+          <div class="h1t">Verify your number</div>
+          <p class="sub">Enter the 4-digit code sent to +91 98450 12345</p>
+          <div style="display:flex; gap:10px; margin-top:20px;">
+            <input class="field" style="text-align:center; margin-top:0;" value="4" readonly>
+            <input class="field" style="text-align:center; margin-top:0;" value="8" readonly>
+            <input class="field" style="text-align:center; margin-top:0;" value="1" readonly>
+            <input class="field" style="text-align:center; margin-top:0;" value="2" readonly>
+          </div>
+          <div style="margin-top:22px;">
+            <button class="btn btn-primary" onclick="go('s-consent')">Verify</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 3: JUST-IN-TIME LOCATION CONSENT (key innovation) -->
+      <div class="screen" id="s-consent">
+        <div class="status-space"></div>
+        <div class="px" style="padding-top:22px; flex:1; display:flex; flex-direction:column;">
+          <div style="width:44px;height:44px;border-radius:12px; background:var(--teal-tint); display:flex;align-items:center;justify-content:center; font-size:22px; margin-bottom:14px;">📍</div>
+          <div class="h1t" style="font-size:20px;">Before you start booking</div>
+          <p class="sub">Rapido asks for location separately from other data — here's exactly what each is used for.</p>
+
+          <div class="card" style="margin-top:18px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+              <div style="flex:1; padding-right:10px;">
+                <div style="font-weight:800; font-size:14px;">Ride matching &amp; safety</div>
+                <div class="sub" style="margin-top:4px;">Used only from booking to drop-off, to find your Captain, track your trip, and power SOS. Required to use Rapido.</div>
+                <span class="pill pill-required" style="margin-top:8px;">Required</span>
+              </div>
+              <div class="toggle locked" onclick="showToast('Required to use Rapido — powers ride matching and SOS. Can\'t be turned off.')"><div class="knob"></div></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+              <div style="flex:1; padding-right:10px;">
+                <div style="font-weight:800; font-size:14px;">Remember home &amp; work</div>
+                <div class="sub" style="margin-top:4px;">Save your frequent addresses outside of rides, so booking is a single tap. Off by default.</div>
+                <span class="pill pill-optional" id="pill-personalize" style="margin-top:8px;">Off</span>
+              </div>
+              <div class="toggle off" id="toggle-personalize" onclick="toggleConsent(this,'pill-personalize')"><div class="knob"></div></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+              <div style="flex:1; padding-right:10px;">
+                <div style="font-weight:800; font-size:14px;">Marketing updates</div>
+                <div class="sub" style="margin-top:4px;">Offers &amp; promotions by SMS/WhatsApp. Off by default.</div>
+                <span class="pill pill-optional" id="pill-marketing" style="margin-top:8px;">Off</span>
+              </div>
+              <div class="toggle off" id="toggle-marketing" onclick="toggleConsent(this,'pill-marketing')"><div class="knob"></div></div>
+            </div>
+          </div>
+
+          <div style="flex:1;"></div>
+          <div style="padding: 16px 0 22px;">
+            <button class="btn btn-primary" onclick="go('s-home')">Continue</button>
+            <div style="text-align:center; margin-top:10px; font-size:11.5px; color:var(--muted);">You can change these anytime in Trust Center</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 4: HOME -->
+      <div class="screen" id="s-home">
+        <div class="status-space"></div>
+        <div class="px" style="padding-top:8px; padding-bottom:12px;">
+          <div class="brand-row"><div class="brand-dot"></div><div style="font-weight:800; font-size:15px;">rapido</div></div>
+        </div>
+        <div class="map-area">
+          <div class="pin"><span>●</span></div>
+        </div>
+        <div class="px" style="padding-top:14px;">
+          <div class="card" onclick="go('s-book')" style="cursor:pointer; display:flex; align-items:center; gap:10px;">
+            <span style="font-size:18px;">🔍</span>
+            <div>
+              <div style="font-weight:700; font-size:14px;">Where to?</div>
+              <div class="sub" style="margin-top:1px;">Search destination</div>
+            </div>
+          </div>
+        </div>
+        <div style="flex:1;"></div>
+        <div class="bottomnav">
+          <div class="navitem active"><span class="ico">🏠</span>Home</div>
+          <div class="navitem"><span class="ico">🕘</span>Activity</div>
+          <div class="navitem trust" onclick="go('s-trust')"><span class="ico">🛡️</span>Trust Center</div>
+          <div class="navitem"><span class="ico">👤</span>Profile</div>
+        </div>
+      </div>
+
+      <!-- SCREEN 5: BOOK / CHOOSE RIDE -->
+      <div class="screen" id="s-book">
+        <div class="status-space"></div>
+        <div class="px" style="padding-top:10px;">
+          <div class="h2t">Confirm your ride</div>
+          <div class="card" style="margin-top:14px;">
+            <div style="font-size:12.5px; color:var(--muted); margin-bottom:6px;">FROM</div>
+            <div style="font-weight:700; font-size:14px;">Koramangala 5th Block</div>
+            <div style="height:1px; background:var(--border); margin:12px 0;"></div>
+            <div style="font-size:12.5px; color:var(--muted); margin-bottom:6px;">TO</div>
+            <div style="font-weight:700; font-size:14px;">Whitefield Tech Park</div>
+          </div>
+          <div class="card" style="margin-top:14px; display:flex; align-items:center; justify-content:space-between;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <span style="font-size:22px;">🏍️</span>
+              <div>
+                <div style="font-weight:700; font-size:14px;">Bike Taxi</div>
+                <div class="sub" style="margin-top:1px;">18 min &middot; 12.4 km</div>
+              </div>
+            </div>
+            <div style="font-weight:800; font-size:15px;">₹142</div>
+          </div>
+        </div>
+        <div style="flex:1;"></div>
+        <div class="px" style="padding-bottom:24px;">
+          <button class="btn btn-primary" onclick="go('s-match')">Find my Captain</button>
+        </div>
+      </div>
+
+      <!-- SCREEN 6: MATCHED / ACTIVE RIDE -->
+      <div class="screen" id="s-match">
+        <div class="status-space"></div>
+        <div class="map-area">
+          <div class="banner"><div class="dot"></div>Location shared with your Captain — ends when ride completes</div>
+          <div class="pulse-ring"></div>
+          <div class="pin"><span>●</span></div>
+        </div>
+        <div class="px" style="padding-top:16px;">
+          <div class="card" style="display:flex; align-items:center; gap:12px;">
+            <div class="avatar-circle">S</div>
+            <div style="flex:1;">
+              <div style="font-weight:800; font-size:14.5px;">Suresh K.</div>
+              <div class="sub" style="margin-top:1px;">Bike Taxi &middot; KA 05 AB 4321</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11px; color:var(--muted);">OTP</div>
+              <div style="font-weight:800; font-size:16px;">7241</div>
+            </div>
+          </div>
+        </div>
+        <div style="flex:1;"></div>
+        <div class="px" style="padding-bottom:24px;">
+          <button class="btn btn-primary" onclick="go('s-complete')">Simulate: complete ride</button>
+        </div>
+      </div>
+
+      <!-- SCREEN 7: RIDE COMPLETE -->
+      <div class="screen" id="s-complete">
+        <div class="status-space"></div>
+        <div class="map-area" style="flex: 0 0 260px;">
+          <div class="banner ended"><div class="dot"></div>Location sharing ended — trip complete</div>
+          <div class="pin"><span>●</span></div>
+        </div>
+        <div class="px" style="padding-top:18px;">
+          <div style="text-align:center; font-size:36px;">✅</div>
+          <div class="h2t" style="text-align:center; margin-top:8px;">Ride completed</div>
+          <p class="sub" style="text-align:center;">₹142 paid via Rapido Wallet</p>
+          <div class="card" style="margin-top:16px;">
+            <div class="sub" style="margin:0;">Precise location from this ride is retained for 30 days for safety/dispute purposes, then deleted — visible anytime in Trust Center.</div>
+          </div>
+        </div>
+        <div style="flex:1;"></div>
+        <div class="px" style="padding-bottom:24px;">
+          <button class="btn btn-primary" onclick="go('s-home')">Back to home</button>
+          <div style="margin-top:10px;">
+            <button class="btn btn-teal" onclick="go('s-trust')">Open Trust Center</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 8: TRUST CENTER -->
+      <div class="screen" id="s-trust">
+        <div class="status-space"></div>
+        <div class="px" style="padding-top:14px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:18px;">🛡️</span>
+            <div class="h2t">Trust Center</div>
+          </div>
+          <p class="sub">See what's collected, why, and change your mind anytime.</p>
+        </div>
+        <div class="px" style="overflow-y:auto; flex:1;">
+          <div style="font-size:11.5px; font-weight:800; color:var(--teal-deep); letter-spacing:0.5px; margin:14px 0 6px;">YOUR CONSENTS</div>
+          <div class="card">
+            <div class="list-row">
+              <div style="flex:1; padding-right:10px;">
+                <div style="font-weight:700; font-size:13.5px;">Ride matching &amp; safety</div>
+                <div class="sub" style="margin-top:2px;">Active since 5 Jul 2026 &middot; Required</div>
+              </div>
+              <div class="toggle locked"><div class="knob"></div></div>
+            </div>
+            <div class="list-row">
+              <div style="flex:1; padding-right:10px;">
+                <div style="font-weight:700; font-size:13.5px;">Home &amp; work personalization</div>
+                <div class="sub" id="trust-personalize-status" style="margin-top:2px;">Off</div>
+              </div>
+              <div class="toggle off" id="toggle-personalize-2" onclick="toggleConsentMirror(this,'toggle-personalize','pill-personalize','trust-personalize-status')"><div class="knob"></div></div>
+            </div>
+            <div class="list-row">
+              <div style="flex:1; padding-right:10px;">
+                <div style="font-weight:700; font-size:13.5px;">Marketing updates</div>
+                <div class="sub" id="trust-marketing-status" style="margin-top:2px;">Off</div>
+              </div>
+              <div class="toggle off" id="toggle-marketing-2" onclick="toggleConsentMirror(this,'toggle-marketing','pill-marketing','trust-marketing-status')"><div class="knob"></div></div>
+            </div>
+          </div>
+
+          <div style="font-size:11.5px; font-weight:800; color:var(--teal-deep); letter-spacing:0.5px; margin:18px 0 6px;">YOUR DATA</div>
+          <div class="card">
+            <div class="link-row" onclick="showToast('Your data export has been prepared — check your registered email.')">
+              <span style="font-size:18px;">⬇️</span>
+              <div style="flex:1;">
+                <div style="font-weight:700; font-size:13.5px;">Download my data</div>
+                <div class="sub" style="margin-top:1px;">Get a copy of everything Rapido holds about you</div>
+              </div>
+              <span style="color:var(--muted);">›</span>
+            </div>
+            <div class="link-row" onclick="openDeleteConfirm()">
+              <span style="font-size:18px;">🗑️</span>
+              <div style="flex:1;">
+                <div style="font-weight:700; font-size:13.5px; color:var(--red);">Delete my data &amp; account</div>
+                <div class="sub" style="margin-top:1px;">Erase your account and personal data</div>
+              </div>
+              <span style="color:var(--muted);">›</span>
+            </div>
+          </div>
+
+          <div class="sub" style="margin:14px 0 20px; text-align:center;">Rights requests are resolved in-app, typically within 24 hours.</div>
+        </div>
+        <div class="bottomnav">
+          <div class="navitem" onclick="go('s-home')"><span class="ico">🏠</span>Home</div>
+          <div class="navitem"><span class="ico">🕘</span>Activity</div>
+          <div class="navitem trust active"><span class="ico">🛡️</span>Trust Center</div>
+          <div class="navitem"><span class="ico">👤</span>Profile</div>
+        </div>
+
+        <!-- Delete confirmation modal -->
+        <div id="deleteModalOverlay" style="display:none; position:absolute; inset:0; background:rgba(0,0,0,0.45); z-index:70; align-items:flex-end;">
+          <div style="background:#fff; width:100%; border-radius:20px 20px 0 0; padding:22px; animation: fadeIn .2s ease;">
+            <div style="text-align:center; font-size:30px;">⚠️</div>
+            <div class="h2t" style="text-align:center; margin-top:8px;">Delete account &amp; data?</div>
+            <p class="sub" style="text-align:center;">This can't be undone. Your ride history, saved places, and personal data will be permanently erased within 30 days.</p>
+            <button class="btn" style="background:var(--red); color:#fff; margin-top:16px;" onclick="confirmDelete()">Yes, delete my account</button>
+            <div style="margin-top:10px;">
+              <button class="btn btn-outline" onclick="closeDeleteConfirm()">Cancel</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+
+  <div class="guide">
+    <h3>Walkthrough</h3>
+    <ol id="guideList">
+      <li data-screen="s-splash">Splash — tap "Get started"</li>
+      <li data-screen="s-phone">Enter mobile number</li>
+      <li data-screen="s-otp">Verify OTP</li>
+      <li data-screen="s-consent">Just-in-time consent — try toggling the optional ones</li>
+      <li data-screen="s-home">Home — tap "Where to?"</li>
+      <li data-screen="s-book">Confirm ride</li>
+      <li data-screen="s-match">Active ride — note the purpose-tagged location banner</li>
+      <li data-screen="s-complete">Ride completed — location sharing visibly ends</li>
+      <li data-screen="s-trust">Trust Center — view consents, download/delete data</li>
+    </ol>
+    <button class="restart-btn" onclick="go('s-splash')">↺ Restart prototype</button>
+  </div>
+
+</div>
+
+<script>
+  const order = ['s-splash','s-phone','s-otp','s-consent','s-home','s-book','s-match','s-complete','s-trust'];
+
+  function go(id){
+    document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    updateGuide(id);
+    document.getElementById('phoneScreen').scrollTop = 0;
+  }
+
+  function updateGuide(activeId){
+    const idx = order.indexOf(activeId);
+    document.querySelectorAll('#guideList li').forEach(li => {
+      const liIdx = order.indexOf(li.dataset.screen);
+      li.classList.remove('done','current');
+      if(liIdx < idx) li.classList.add('done');
+      if(liIdx === idx) li.classList.add('current');
+    });
+  }
+
+  function toggleConsent(toggleEl, pillId){
+    const isOn = toggleEl.classList.contains('on');
+    toggleEl.classList.toggle('on', !isOn);
+    toggleEl.classList.toggle('off', isOn);
+    const pill = document.getElementById(pillId);
+    pill.textContent = isOn ? 'Off' : 'On';
+    pill.className = 'pill ' + (isOn ? 'pill-optional' : 'pill-required');
+    if(!isOn){ pill.style.background = '#E7F3F2'; pill.style.color = '#0A4F4C'; }
+  }
+
+  function toggleConsentMirror(toggleEl, mirrorId, pillId, statusId){
+    const isOn = toggleEl.classList.contains('on');
+    toggleEl.classList.toggle('on', !isOn);
+    toggleEl.classList.toggle('off', isOn);
+    const mirror = document.getElementById(mirrorId);
+    if(mirror){
+      mirror.classList.toggle('on', !isOn);
+      mirror.classList.toggle('off', isOn);
+    }
+    const pill = document.getElementById(pillId);
+    if(pill){
+      pill.textContent = isOn ? 'Off' : 'On';
+    }
+    const status = document.getElementById(statusId);
+    if(status) status.textContent = isOn ? 'Off' : 'On \u00B7 since just now';
+  }
+
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  function openDeleteConfirm(){
+    document.getElementById('deleteModalOverlay').style.display = 'flex';
+  }
+  function closeDeleteConfirm(){
+    document.getElementById('deleteModalOverlay').style.display = 'none';
+  }
+  function confirmDelete(){
+    closeDeleteConfirm();
+    showToast('Deletion requested — your account and data will be erased within 30 days.');
+  }
+
+  updateGuide('s-splash');
+</script>
+
+</body>
+</html>
